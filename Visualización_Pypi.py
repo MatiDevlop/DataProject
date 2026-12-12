@@ -55,6 +55,7 @@ plt.close()
 
 
 # PREGUNTA 2
+
 df_versiones = df.sort_values(
     "versiones_por_mes", ascending=False
 )
@@ -89,20 +90,13 @@ ax.set_xlim(
 plt.title("Frecuencia de Publicación de Versiones en PyPI")
 plt.xlabel("Promedio de versiones por mes (últimos 6 meses)")
 plt.ylabel("Framework")
-
-plt.figtext(
-    0.5, 0.01,
-    "Nota: se incluyen las versiones preliminares publicadas en PyPI.",
-    ha="center",
-    fontsize=9
-)
-
-plt.tight_layout(rect=[0, 0.04, 1, 1])
+plt.tight_layout()
 plt.savefig("graficas/graf_5_frecuencia_versiones.png", dpi=300)
 plt.close()
 
 
 # PREGUNTA 3
+
 df_descargas = df_descargas.sort_values(
     ["paquete", "mes"]
 )
@@ -127,21 +121,6 @@ ax = sns.lineplot(
 
 ax.set_yscale("log")
 
-meses = sorted(df_descargas["mes"].unique())
-
-for mes in df_descargas.loc[
-    df_descargas["estado"] == "Parcial", "mes"
-].unique():
-
-    posicion = meses.index(mes)
-
-    ax.axvspan(
-        posicion - 0.15,
-        posicion + 0.15,
-        color="gray",
-        alpha=0.15
-    )
-
 # Formato de miles y millones
 def formato_descargas(x, pos):
     if x >= 1e6:
@@ -165,15 +144,7 @@ plt.legend(
 )
 
 plt.grid(True, linestyle="--", alpha=0.4)
-
-plt.figtext(
-    0.5, 0.01,
-    "Nota: las zonas sombreadas representan meses con datos parciales.",
-    ha="center",
-    fontsize=9
-)
-
-plt.tight_layout(rect=[0, 0.04, 1, 1])
+plt.tight_layout()
 plt.savefig("graficas/graf_6_evolucion_descargas.png", dpi=300)
 plt.close()
 
