@@ -1,6 +1,10 @@
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
+from pathlib import Path
+
+# Crear carpeta para las gráficas
+Path("graficas").mkdir(exist_ok=True)
 
 df = pd.read_csv("github_transformado.csv")
 
@@ -24,8 +28,7 @@ axes[1].set_ylabel("")
 
 plt.suptitle("Popularidad y bifurcación en GitHub (10 Frameworks de Agentes de IA)", fontsize=13)
 plt.tight_layout()
-plt.savefig("graf_1_estrellas_forks.png", dpi=300)
-
+plt.savefig("graficas/graf_1_estrellas_forks.png", dpi=300)
 
 # PREGUNTA 2: ¿Existe relación entre el número de contribuidores y el número de estrellas de cada framework?
 plt.figure(figsize=(10, 6))
@@ -52,7 +55,7 @@ plt.xlabel("Estrellas")
 plt.ylabel("Número de contribuidores")
 plt.grid(True, linestyle="--", alpha=0.4)
 plt.tight_layout()
-plt.savefig("graf_2_contribuidores_vs_estrellas.png", dpi=300)
+plt.savefig("graficas/graf_2_contribuidores_vs_estrellas.png", dpi=300)
 
 
 # PREGUNTA 3: ¿Qué frameworks resuelven un mayor porcentaje de sus issues?
@@ -84,4 +87,4 @@ plt.title("Porcentaje de Issues Resueltos por Framework")
 plt.xlabel("Porcentaje de issues cerrados sobre el total (%)")
 plt.ylabel("Framework")
 plt.tight_layout()
-plt.savefig("graf_3_issues_resueltos.png", dpi=300)
+plt.savefig("graficas/graf_3_issues_resueltos.png", dpi=300)
