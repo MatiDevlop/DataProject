@@ -1,6 +1,7 @@
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
+import plotly.express as px
 from matplotlib.ticker import FuncFormatter
 from pathlib import Path
 
@@ -16,83 +17,117 @@ df_ordenado = df.sort_values(
     "descargas_ultimos_30_dias", ascending=False
 )
 
-plt.figure(figsize=(10, 6))
-
-ax = sns.barplot(
-    data=df_ordenado,
-    y="paquete",
-    x="descargas_ultimos_30_dias",
-    color="#2b5c8f"
+df_ordenado["etiqueta"] = df_ordenado.apply(
+    lambda fila: f"{fila['paquete']} ({fila['descargas_ultimos_30_dias']:,.0f})",
+    axis=1
 )
 
-for barra in ax.patches:
-    ancho = barra.get_width()
+fig = px.pie(
+    df_ordenado,
+    names="etiqueta",
+    values="descargas_ultimos_30_dias",
+    hole=0.4,
+    title="Descargas de Frameworks de Agentes de IA en PyPI",
+    color_discrete_sequence=px.colors.qualitative.Plotly
+)
 
-    if pd.notna(ancho):
-        ax.annotate(
-            f"{ancho:,.0f}",
-            (ancho, barra.get_y() + barra.get_height() / 2),
-            textcoords="offset points",
-            xytext=(5, 0),
-            va="center",
-            fontsize=8
+fig.update_traces(
+    textinfo="percent",
+    textposition="inside",
+    marker=dict(line=dict(color="white", width=1))
+)
+
+fig.update_layout(
+    template="plotly_white",
+    legend_title_text="Framework (descargas en 30 días)",
+    width=1100,
+    height=600,
+    title_x=0.5,
+    annotations=[
+        dict(
+            text="Últimos<br>30 días",
+            x=0.5,
+            y=0.5,
+            font_size=16,
+            showarrow=False
         )
-
-ax.set_xlim(
-    0, df_ordenado["descargas_ultimos_30_dias"].max() * 1.25
+    ]
 )
 
-ax.xaxis.set_major_formatter(
-    FuncFormatter(lambda x, pos: f"{x / 1e6:g}M")
+fig.write_image(
+    "graficas/graf_4_descargas_mensuales.png",
+    scale=3
 )
-
-plt.title("Descargas de Frameworks de Agentes de IA en PyPI")
-plt.xlabel("Descargas en los últimos 30 días")
-plt.ylabel("Framework")
-plt.tight_layout()
-plt.savefig("graficas/graf_4_descargas_mensuales.png", dpi=300)
-plt.close()
 
 
 # PREGUNTA 2
 
-df_versiones = df.sort_values(
-    "versiones_por_mes", ascending=False
+df_versiones = pd.read_csv(
+    "pypi_versiones_transformado.csv"
 )
 
-plt.figure(figsize=(10, 6))
-
-ax = sns.barplot(
-    data=df_versiones,
-    y="paquete",
-    x="versiones_por_mes",
-    color="#2e7d32"
+df_versiones["fecha_publicacion"] = pd.to_datetime(
+    df_versiones["fecha_publicacion"],
+    format="ISO8601",
+    utc=True
 )
 
-# Mostrar el promedio exacto junto a cada barra
-for barra in ax.patches:
-    ancho = barra.get_width()
+df_versiones["mes"] = df_versiones[
+    "fecha_publicacion"
+].dt.strftime("%Y-%m")
 
-    if pd.notna(ancho):
-        ax.annotate(
-            f"{ancho:.2f}",
-            (ancho, barra.get_y() + barra.get_height() / 2),
-            textcoords="offset points",
-            xytext=(5, 0),
-            va="center",
-            fontsize=8
-        )
+meses = sorted(df_descargas["mes"].unique())
 
-ax.set_xlim(
-    0, max(1, df_versiones["versiones_por_mes"].max() * 1.15)
+df_versiones = df_versiones[
+    df_versiones["mes"].isin(meses)
+]
+
+tabla = df_versiones.groupby(
+    ["paquete", "mes"]
+).size().unstack(fill_value=0)
+
+tabla = tabla.reindex(
+    index=df["paquete"],
+    columns=meses,
+    fill_value=0
 )
 
-plt.title("Frecuencia de Publicación de Versiones en PyPI")
-plt.xlabel("Promedio de versiones por mes (últimos 6 meses)")
-plt.ylabel("Framework")
-plt.tight_layout()
-plt.savefig("graficas/graf_5_frecuencia_versiones.png", dpi=300)
-plt.close()
+orden = tabla.sum(axis=1).sort_values(
+    ascending=False
+).index
+
+tabla = tabla.loc[orden]
+
+# Mostrar la cantidad exacta de versiones por mes
+fig = px.imshow(
+    tabla,
+    text_auto=True,
+    aspect="auto",
+    color_continuous_scale="Greens",
+    labels={
+        "x": "Mes",
+        "y": "Framework",
+        "color": "Versiones"
+    },
+    title="Frecuencia de Publicación de Versiones en PyPI"
+)
+
+fig.update_layout(
+    template="plotly_white",
+    width=1000,
+    height=600,
+    title_x=0.5
+)
+
+fig.update_xaxes(
+    type="category",
+    side="bottom"
+)
+
+fig.write_image(
+    "graficas/graf_5_frecuencia_versiones.png",
+    scale=3
+)
 
 
 # PREGUNTA 3
